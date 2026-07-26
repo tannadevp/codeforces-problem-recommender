@@ -1,4 +1,4 @@
-# Codeforces Problem Recommender
+# [Codeforces Problem Recommender](https://codeforces-problem-recommender-kyek5ckuutpmehroqnnndc.streamlit.app/)
 
 ## Problem statement
 
