@@ -1,0 +1,105 @@
+band,tags,peers,peer_success
+800,binary search,20,0.945
+800,bitmasks,21,0.969
+800,brute force,42,0.9483
+800,combinatorics,14,0.9802
+800,constructive algorithms,39,0.911
+800,data structures,26,0.952
+800,dp,28,0.9115
+800,games,20,0.9705
+800,geometry,18,0.9513
+800,greedy,45,0.9336
+800,implementation,44,0.9368
+800,math,46,0.9515
+800,number theory,35,0.9497
+800,sortings,38,0.9427
+800,strings,40,0.9645
+800,two pointers,22,0.9588
+1000,binary search,35,0.9361
+1000,bitmasks,31,0.9338
+1000,brute force,43,0.9373
+1000,combinatorics,26,0.9686
+1000,constructive algorithms,42,0.9468
+1000,data structures,34,0.9321
+1000,dfs and similar,17,0.9791
+1000,dp,37,0.9319
+1000,games,32,0.9472
+1000,geometry,24,0.967
+1000,graphs,17,0.9541
+1000,greedy,44,0.9501
+1000,implementation,44,0.9527
+1000,math,42,0.9504
+1000,number theory,39,0.9501
+1000,sortings,43,0.9482
+1000,strings,40,0.9567
+1000,two pointers,33,0.9389
+1200,binary search,63,0.9268
+1200,bitmasks,49,0.9312
+1200,brute force,64,0.9376
+1200,combinatorics,47,0.9774
+1200,constructive algorithms,63,0.9379
+1200,data structures,61,0.9399
+1200,dfs and similar,43,0.9225
+1200,dp,61,0.9185
+1200,dsu,26,0.9356
+1200,games,40,0.94
+1200,geometry,33,0.933
+1200,graphs,39,0.9131
+1200,greedy,67,0.9402
+1200,hashing,13,0.941
+1200,implementation,67,0.9319
+1200,interactive,6,0.9444
+1200,math,67,0.9429
+1200,number theory,61,0.9468
+1200,shortest paths,5,0.96
+1200,sortings,63,0.9459
+1200,strings,58,0.9526
+1200,trees,25,0.9492
+1200,two pointers,59,0.9363
+1400,binary search,12,0.9264
+1400,bitmasks,8,0.9366
+1400,brute force,12,0.893
+1400,combinatorics,9,0.9633
+1400,constructive algorithms,12,0.9158
+1400,data structures,11,0.9359
+1400,dfs and similar,8,0.9568
+1400,dp,11,0.896
+1400,dsu,6,0.9317
+1400,games,7,0.9232
+1400,geometry,6,0.8509
+1400,graphs,8,0.9639
+1400,greedy,12,0.9281
+1400,implementation,12,0.9189
+1400,math,12,0.9087
+1400,number theory,10,0.8812
+1400,shortest paths,6,0.9097
+1400,sortings,10,0.942
+1400,strings,11,0.8775
+1400,trees,8,0.9805
+1400,two pointers,12,0.9388
+1600,binary search,27,0.9229
+1600,bitmasks,25,0.9358
+1600,brute force,27,0.9173
+1600,combinatorics,26,0.9703
+1600,constructive algorithms,27,0.9244
+1600,data structures,27,0.9361
+1600,dfs and similar,25,0.9304
+1600,divide and conquer,17,0.9442
+1600,dp,27,0.927
+1600,dsu,23,0.9532
+1600,games,20,0.9205
+1600,geometry,20,0.9582
+1600,graphs,25,0.9281
+1600,greedy,27,0.9286
+1600,hashing,19,0.8971
+1600,implementation,27,0.9307
+1600,interactive,18,0.9038
+1600,math,27,0.9433
+1600,number theory,27,0.9467
+1600,probabilities,5,1.0
+1600,shortest paths,21,0.9179
+1600,sortings,27,0.9374
+1600,strings,25,0.9228
+1600,ternary search,7,0.9762
+1600,trees,24,0.9346
+1600,two pointers,27,0.9324
