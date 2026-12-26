@@ -53,7 +53,21 @@ def recommend(solved_ids, rating, problems, features, stats, k=5, window=200,
         pool["score"] = .65*relevance + .35*pool.fit
     else:
         pool["score"] = pool[method]
-    result = pool.sort_values(["score","problemId"], ascending=[False,True]).head(k).copy()
+    if method == "hybrid":
+        # Penalize repeated topic sets, keeping the full pool available for short lists.
+        values = pool.score.to_numpy(copy=True)
+        chosen = []
+        totals = vectors.sum(axis=1)
+        overlap = np.zeros(len(pool))
+        for _ in range(min(k, len(pool))):
+            i = int(np.argmax(values - .08 * overlap))
+            chosen.append(i)
+            values[i] = -np.inf
+            shared = vectors @ vectors[i]
+            overlap = np.maximum(overlap, shared / np.maximum(totals + totals[i] - shared, 1))
+        result = pool.iloc[chosen].copy()
+    else:
+        result = pool.sort_values(["score","problemId"], ascending=[False,True]).head(k).copy()
     result["url"] = ("https://codeforces.com/problemset/problem/"
                      + result.contestId.astype(str) + "/" + result.problemIndex)
     return result
