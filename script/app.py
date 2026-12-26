@@ -1,5 +1,6 @@
-﻿import streamlit as st
+import streamlit as st
 import coach
+import difficulty
 import recommender as rec
 
 st.set_page_config(page_title="Codeforces Practice Coach")
@@ -7,12 +8,15 @@ st.set_page_config(page_title="Codeforces Practice Coach")
 
 @st.cache_resource
 def setup():
-    return rec.add_predicted_ratings(*rec.load_problems(), *rec.load_artifacts())
+    data = difficulty.load()
+    features = data.tags.str.join(";").str.get_dummies(";")
+    return data, features
 
 
 problems, features = setup()
 st.title("Codeforces Practice Coach")
 handle = st.text_input("Codeforces handle").strip()
+official = st.checkbox("Only official ratings", value=True)
 if st.button("Recommend") and handle:
     rating, warning = rec.get_current_rating(handle)
     if warning:
@@ -22,5 +26,6 @@ if st.button("Recommend") and handle:
         stats = coach.proficiency(events, problems, rating)
         st.dataframe(stats)
         solved = events.loc[events.accepted, "problemId"]
-        st.dataframe(rec.recommend(solved, rating, problems, features, stats))
+        pool = problems[problems.ratingSource == "official"] if official else problems
+        st.dataframe(rec.recommend(solved, rating, pool, features.loc[pool.index], stats))
 
