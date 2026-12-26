@@ -1,4 +1,4 @@
-import streamlit as st
+﻿import streamlit as st
 import pandas as pd
 import coach
 import api
@@ -57,7 +57,7 @@ if st.button("Recommend"):
         st.info("No eligible problems for this goal. Try a different practice goal.")
     for item in picks.itertuples():
         with st.container(border=True):
-            st.markdown(f"**{item.problemId}** ? {item.problemName}")
+            st.markdown(f"**{item.problemId}** - {item.problemName}")
             st.caption(f"{item.rating:.0f} ({item.ratingSource}) | " + ", ".join(item.tags))
             if mode == "Revision":
                 reason = "You attempted this problem without an accepted submission."
@@ -91,3 +91,4 @@ if st.button("Recommend"):
                 st.subheader("Practice cohort")
                 st.caption(f"Recent solved difficulty near {band}. Each reference topic has at least five users with five attempts each.")
                 st.bar_chart(comparison[["success","peer_success"]], stack=False)
+
