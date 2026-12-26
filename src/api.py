@@ -1,4 +1,4 @@
-﻿"""Bounded, retrying Codeforces API client."""
+"""Bounded, retrying Codeforces API client."""
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
@@ -38,4 +38,3 @@ def user_data(handle):
     if not isinstance(submissions,list):
         raise ApiError("Invalid submission history.")
     return users[0].get("rating"), submissions
-

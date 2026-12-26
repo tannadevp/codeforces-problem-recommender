@@ -1,16 +1,15 @@
-﻿import sys
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 from streamlit.testing.v1 import AppTest
 
-SOURCE = Path(__file__).resolve().parents[1] / "script"
-sys.path.insert(0, str(SOURCE))
-import difficulty
+from src import difficulty
+
+SOURCE = Path(__file__).resolve().parents[1]
 
 
 class AppTests(unittest.TestCase):
-    @patch("api.user_data")
+    @patch("src.api.user_data")
     def test_all_goals(self, get_user):
         data = difficulty.catalog()
         cases = data[data.rating.eq(1000)].head(12)
@@ -25,4 +24,3 @@ class AppTests(unittest.TestCase):
             app.button[0].click().run()
             self.assertFalse(app.exception)
             self.assertTrue(app.get("link_button"))
-

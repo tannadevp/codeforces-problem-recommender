@@ -1,4 +1,4 @@
-﻿"""Train and serve contest-aware difficulty estimates."""
+"""Train and serve contest-aware difficulty estimates."""
 from pathlib import Path
 import joblib
 import pandas as pd
@@ -6,13 +6,13 @@ from sklearn.feature_extraction import DictVectorizer
 from sklearn.pipeline import make_pipeline
 from xgboost import XGBRegressor
 
-ROOT = Path(__file__).resolve().parent
-MODEL = ROOT / "difficulty.joblib"
+ROOT = Path(__file__).resolve().parents[1]
+MODEL = ROOT / "artifacts/difficulty.joblib"
 
 
 def catalog():
-    data = pd.read_csv(ROOT / "problemset.csv").merge(
-        pd.read_csv(ROOT / "contests.csv"), how="left", on="contestId",
+    data = pd.read_csv(ROOT / "data/problemset.csv").merge(
+        pd.read_csv(ROOT / "data/contests.csv"), how="left", on="contestId",
         validate="many_to_one")
     data["problemIndex"] = data.problemIndex.str.upper()
     data["problemId"] = data.contestId.astype(str) + data.problemIndex
@@ -57,4 +57,3 @@ def load():
 if __name__ == "__main__":
     data = catalog()
     joblib.dump(train(data.dropna(subset=["rating"])), MODEL, compress=3)
-

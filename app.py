@@ -1,9 +1,9 @@
-﻿import streamlit as st
+import streamlit as st
 import pandas as pd
-import coach
-import api
-import difficulty
-import recommender as rec
+from src import coach
+from src import api
+from src import difficulty
+from src import recommender as rec
 
 st.set_page_config(page_title="Codeforces Practice Coach")
 
@@ -84,11 +84,10 @@ if st.button("Recommend"):
                           problems.ratingSource.eq("official")].rating
         if len(recent) >= 5:
             band = round(recent.median()/200)*200
-            peers = pd.read_csv(difficulty.ROOT / "peers.csv")
+            peers = pd.read_csv(difficulty.ROOT / "artifacts/peers.csv")
             comparable = coach.proficiency(events, problems[problems.ratingSource=="official"], band)
             comparison = comparable.join(peers[peers.band==band].set_index("tags"), how="inner")
             if not comparison.empty:
                 st.subheader("Practice cohort")
                 st.caption(f"Recent solved difficulty near {band}. Each reference topic has at least five users with five attempts each.")
                 st.bar_chart(comparison[["success","peer_success"]], stack=False)
-

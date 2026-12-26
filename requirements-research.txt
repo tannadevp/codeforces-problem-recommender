@@ -1,4 +1,4 @@
-﻿-r script/requirements.txt
+-r requirements.txt
 beautifulsoup4==4.15.0
 lxml==6.1.1
 matplotlib==3.11.1

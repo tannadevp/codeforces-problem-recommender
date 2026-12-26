@@ -1,10 +1,10 @@
-﻿"""Report out-of-contest and forward validation with train-only baselines."""
+"""Report out-of-contest and forward validation with train-only baselines."""
 from pathlib import Path
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import GroupKFold
 from sklearn.metrics import r2_score
-import difficulty as d
+from src import difficulty as d
 
 
 def summarize(group):
@@ -41,6 +41,5 @@ if __name__ == "__main__":
                 for key,g in rows.explode(col).groupby(col):
                     out.append(dict(split=split,model=model,by=col,value=key,**summarize(g)))
     report = pd.DataFrame(out).round(4)
-    report.to_csv(Path(__file__).with_name("regression.csv"), index=False)
+    report.to_csv(Path(__file__).resolve().parents[1] / "reports/regression.csv", index=False)
     print(report[report.by=="all"].to_string(index=False))
-

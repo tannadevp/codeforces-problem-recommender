@@ -1,11 +1,11 @@
-﻿"""Chronological replay. Historical ratings are proxied by recent solved difficulty."""
+"""Chronological replay. Historical ratings are proxied by recent solved difficulty."""
 from itertools import combinations
 from pathlib import Path
 import numpy as np
 import pandas as pd
-import coach
-import difficulty
-from recommender import recommend
+from src import coach
+from src import difficulty
+from src.recommender import recommend
 
 
 def metrics(ids, truth, problems, rating):
@@ -68,6 +68,4 @@ def replay():
 if __name__ == "__main__":
     report = replay()
     print(report.to_string())
-    report.to_csv(Path(__file__).with_name("recommendations.csv"))
-
-
+    report.to_csv(Path(__file__).resolve().parents[1] / "reports/recommendations.csv")

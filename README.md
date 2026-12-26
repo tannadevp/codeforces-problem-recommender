@@ -1,4 +1,4 @@
-﻿# Codeforces Practice Coach
+# Codeforces Practice Coach
 
 Enter a Codeforces handle to get up to five unsolved problems, a reason for each pick, and a topic breakdown. Recommendations default to official ratings. Turn that filter off to include problems with estimated difficulty.
 
@@ -12,7 +12,7 @@ Enter a Codeforces handle to get up to five unsolved problems, a reason for each
 <details>
 <summary>Preview with synthetic submission history</summary>
 
-![Example practice plan with difficulty, topics, explanations and links](preview.png)
+![Example practice plan with difficulty, topics, explanations and links](docs/preview.png)
 </details>
 
 ## Run locally
@@ -21,9 +21,9 @@ Use Python 3.14 from the repository root. On Windows PowerShell run the followin
 
 ```powershell
 python -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install -r script/requirements.txt
-python -m streamlit run script/app.py
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
 ```
 
 On Linux or macOS use `source .venv/bin/activate` for activation. The saved model and snapshots support offline tests. Live searches need access to the [Codeforces API](https://codeforces.com/apiHelp). User history is cached in memory for five minutes. Unrated handles start at 800.
@@ -50,14 +50,14 @@ Topic statistics count distinct attempts within 300 rating points. Failures on e
 
 The snapshot contains 11,311 problems, including 305 without official ratings. The training pipeline uses tags, contest division and type, year, contest size, position, letter and problem version. It fits the encoder inside each training fold.
 
-| Evaluation | Model | MAE | R² | Within 200 |
+| Evaluation | Model | MAE | RÂ² | Within 200 |
 | --- | --- | ---: | ---: | ---: |
 | Five folds grouped by contest | XGBoost | 198.3 | 0.854 | 62.7% |
 | Five folds grouped by contest | Division and letter median | 237.5 | 0.776 | 63.5% |
 | Latest 2,203 rated problems by contest start | XGBoost | 203.7 | 0.855 | 64.4% |
 | Same time split | Division and letter median | 231.4 | 0.819 | 65.1% |
 
-XGBoost improves mean error, while the simple baseline puts slightly more predictions within 200 points. Unrated problems may differ from the rated holdout. See [errors by bucket, division, tag and index](script/regression.csv).
+XGBoost improves mean error, while the simple baseline puts slightly more predictions within 200 points. Unrated problems may differ from the rated holdout. See [errors by bucket, division, tag and index](reports/regression.csv).
 
 ### Historical recommendation replay
 
@@ -71,7 +71,7 @@ The submission snapshot covers 199 handles. Each chronological split uses the fi
 | Random eligible | 8.3% | 0.49% | 0.0105 |
 | Former 100-neighbor cutoff with corrected IDs | 5.0% | 0.66% | 0.0090 |
 
-Popularity predicts future choices best here. Historical solves reflect exposure and personal preferences. This test cannot establish learning gains, real-world empty-result rates or performance for new users. [Full results](script/recommendations.csv) include rating distance, diversity, precision and coverage. Future work should measure practice completion and subsequent topic performance.
+Popularity predicts future choices best here. Historical solves reflect exposure and personal preferences. This test cannot establish learning gains, real-world empty-result rates or performance for new users. [Full results](reports/recommendations.csv) include rating distance, diversity, precision and coverage. Future work should measure practice completion and subsequent topic performance.
 
 ## Reproduce
 
@@ -79,10 +79,17 @@ Run these commands from the project root. Training overwrites the saved model. E
 
 ```sh
 python -m unittest discover -s tests -v
-python script/difficulty.py
-python script/evaluate.py
-python script/backtest.py
-python script/peers.py
+python -m src.difficulty
+python -m src.evaluate
+python -m src.backtest
+python -m src.peers
 ```
 
-The optional `python script/refresh.py` command replaces the problem and contest snapshots via the API. Rerun training and evaluation afterward. Use `requirements-research.txt` for the historical notebooks and collection tools. Those experiments are separate from the production pipeline. Only load model files from trusted sources.
+The optional `python -m src.refresh` command replaces the problem and contest snapshots via the API. Rerun training and evaluation afterward. Use `requirements-research.txt` for the historical notebooks and collection tools. Those experiments are separate from the production pipeline. Only load model files from trusted sources.
+
+## Repository layout
+
+- app.py runs the Streamlit dashboard. src/ contains ranking, coaching, API access, training and evaluation.
+- data/ holds the catalog and original submission snapshots. artifacts/ holds the runtime model and peer aggregates.
+- reports/ contains evaluation tables. tests/ contains offline regression and dashboard tests.
+- collection/, notebooks/ and models/ preserve earlier collection scripts, experiments and historical artifacts. Run collection scripts from the project root and archived notebooks from their own directory.

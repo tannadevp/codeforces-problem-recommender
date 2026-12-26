@@ -1,8 +1,8 @@
-﻿"""Summarize practice outcomes in similar solved-difficulty bands."""
+"""Summarize practice outcomes in similar solved-difficulty bands."""
 from pathlib import Path
 import pandas as pd
-import difficulty
-from coach import proficiency
+from src import difficulty
+from src.coach import proficiency
 
 
 def summarize():
@@ -26,5 +26,4 @@ def summarize():
 
 
 if __name__ == "__main__":
-    summarize().round(4).to_csv(Path(__file__).with_name("peers.csv"))
-
+    summarize().round(4).to_csv(Path(__file__).resolve().parents[1] / "artifacts/peers.csv")

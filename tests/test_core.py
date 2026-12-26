@@ -1,11 +1,8 @@
-﻿import sys
 import unittest
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "script"))
-import coach
-import difficulty
-import recommender
+from src import coach
+from src import difficulty
+from src import recommender
 
 
 class RankingTests(unittest.TestCase):
@@ -53,4 +50,3 @@ class RankingTests(unittest.TestCase):
         self.assertTrue(stats.submissions.eq(2).all())
         self.assertTrue(stats.solved.eq(1).all())
         self.assertTrue(stats.weakness.between(0,1).all())
-

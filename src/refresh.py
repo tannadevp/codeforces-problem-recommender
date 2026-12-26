@@ -1,8 +1,8 @@
-﻿"""Explicitly refresh the contest and problem snapshots used for training."""
+"""Explicitly refresh the contest and problem snapshots used for training."""
 import time
 import pandas as pd
-from api import fetch
-from difficulty import ROOT
+from src.api import fetch
+from src.difficulty import ROOT
 
 
 def refresh():
@@ -20,7 +20,7 @@ def refresh():
     if contests.empty or contests.contestId.duplicated().any():
         raise ValueError("Unexpected contest catalog")
     for name, frame in (("contests",contests), ("problemset",problems)):
-        target = ROOT / (name + ".csv")
+        target = ROOT / "data" / (name + ".csv")
         temporary = target.with_suffix(".csv.tmp")
         frame.to_csv(temporary, index=False)
         temporary.replace(target)
@@ -28,4 +28,3 @@ def refresh():
 
 if __name__ == "__main__":
     refresh()
-

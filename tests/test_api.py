@@ -1,11 +1,8 @@
-﻿import sys
 import unittest
-from pathlib import Path
 from unittest.mock import patch
 import requests
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "script"))
-import api
+from src import api
 
 
 @patch("requests.Session.get")
@@ -27,4 +24,3 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(api.user_data("tester"), (None,[]))
         self.assertEqual(get.call_args.kwargs["params"], {"handle":"tester"})
         self.assertIn("timeout", get.call_args.kwargs)
-
