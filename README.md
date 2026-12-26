@@ -1,5 +1,7 @@
 # Codeforces Practice Coach
 
+[Open the Streamlit app](https://codeforces-problem-recommender-kyek5ckuutpmehroqnnndc.streamlit.app/)
+
 Enter a Codeforces handle to get up to five unsolved problems, a reason for each pick, and a topic breakdown. Recommendations default to official ratings. Turn that filter off to include problems with estimated difficulty.
 
 | Practice goal | How it selects problems |
@@ -75,21 +77,21 @@ Popularity predicts future choices best here. Historical solves reflect exposure
 
 ## Reproduce
 
-Run these commands from the project root. Training overwrites the saved model. Evaluation and peer aggregation overwrite their reports. The replay and peer report require the local submission metadata CSV.
+Run these commands from the project root. Training overwrites the saved model. Evaluation and peer aggregation overwrite their reports. The replay and peer report require your own `data/submissions_metadata.csv` containing `handle`, `contestId`, `problemIndex`, `verdict` and `creationTime` (Unix seconds). Raw user histories are excluded from this repository. The published evaluation tables and aggregate peer statistics are included.
 
 ```sh
 python -m unittest discover -s tests -v
 python -m src.difficulty
 python -m src.evaluate
+# Optional, requires the private submission CSV
 python -m src.backtest
 python -m src.peers
 ```
 
-The optional `python -m src.refresh` command replaces the problem and contest snapshots via the API. Rerun training and evaluation afterward. Use `requirements-research.txt` for the historical notebooks and collection tools. Those experiments are separate from the production pipeline. Only load model files from trusted sources.
+The optional `python -m src.refresh` command replaces the problem and contest snapshots via the API. Rerun training and evaluation afterward. Only load model files from trusted sources.
 
 ## Repository layout
 
 - app.py runs the Streamlit dashboard. src/ contains ranking, coaching, API access, training and evaluation.
-- data/ holds the catalog and original submission snapshots. artifacts/ holds the runtime model and peer aggregates.
+- data/ holds the problem and contest catalogs. artifacts/ holds the runtime model and peer aggregates.
 - reports/ contains evaluation tables. tests/ contains offline regression and dashboard tests.
-- collection/, notebooks/ and models/ preserve earlier collection scripts, experiments and historical artifacts. Run collection scripts from the project root and archived notebooks from their own directory.
