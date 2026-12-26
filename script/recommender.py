@@ -2,7 +2,7 @@ import pandas as pd
 import numpy as np
 import joblib
 import requests
-from sklearn.neighbors import NearestNeighbors
+
 
 
 #loading the dataset and preprocessing
@@ -59,12 +59,6 @@ def add_predicted_ratings(train, test, xgb, mlb, feature_columns):
 
     return all_problems, X_all
 
-#knn model to find the problems
-def fit_knn(X, n_neighbors=100):
-    knn_model = NearestNeighbors(n_neighbors=n_neighbors, metric='euclidean')
-    knn_model.fit(X.values)
-    return knn_model
-
 #fetching the current rating of the user using Codeforces API
 def get_current_rating(handle):
     url = f"https://codeforces.com/api/user.info?handles={handle}"
@@ -104,47 +98,13 @@ def get_solved_problems(handle):
 
     return list(solved), None
 
-#recommendation function
-def recommend(handle, solved_problems, problems_df, X, model, k=5, window=200):
-    solved = problems_df["problemId"].isin(solved_problems)
-
-    if solved.sum() == 0:
-        return None
-
-    solved_rows = X.loc[solved]
-    profile = solved_rows.mean(axis=0).values.reshape(1, -1)
-
-    distances, indices = model.kneighbors(profile, n_neighbors=100)
-    candidates = problems_df.iloc[indices[0]].copy()
-    candidates["distance"] = distances[0]
-    candidates = candidates[~candidates["problemId"].isin(solved_problems)]
-
-    user_rating, warning = get_current_rating(handle)
-    if user_rating is None:
-        return None
-
-    lower = user_rating - window
-    upper = user_rating + window
-    candidates = candidates[(candidates["rating"] >= lower) & (candidates["rating"] <= upper)]
-
-    if len(candidates) == 0:
-        return None
-
-    candidates = candidates.sort_values("distance")
-    candidates = candidates.head(k)
-    candidates["url"] = "https://codeforces.com/problemset/problem/" + candidates["contestId"].astype(str) + "/" + candidates["problemIndex"]
-
-    return candidates[["problemId", "ratingSource", "rating", "tags", "distance", "url"]]
-
-
-def predict_difficulty(tags, problem_index, xgb, mlb, feature_columns):
-    tag_row = mlb.transform([tags])
-    tag_df = pd.DataFrame(tag_row, columns=mlb.classes_)
-
-    row = tag_df.copy()
-    row["num_tags"] = len(tags)
-    row["problemIndexEncoded"] = ord(problem_index[0].upper()) - ord("A")
-    row = row[feature_columns]
-
-    prediction = xgb.predict(row)[0]
-    return prediction
+def recommend(solved_ids, rating, problems, features, k=5, window=200):
+    solved = problems.problemId.isin(solved_ids)
+    eligible = ~solved & problems.rating.between(rating-window, rating+window)
+    pool = problems.loc[eligible].copy()
+    profile = features.loc[solved].mean().fillna(0)
+    pool["distance"] = np.linalg.norm(features.loc[eligible] - profile, axis=1)
+    result = pool.nsmallest(k, "distance").copy()
+    result["url"] = ("https://codeforces.com/problemset/problem/"
+                     + result.contestId.astype(str) + "/" + result.problemIndex)
+    return result

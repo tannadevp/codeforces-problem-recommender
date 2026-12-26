@@ -9,11 +9,10 @@ def setup():
     train, test = rec.load_problems()
     xgb, mlb, feature_columns = rec.load_artifacts()
     problems, X = rec.add_predicted_ratings(train, test, xgb, mlb, feature_columns)
-    knn_model = rec.fit_knn(X)
-    return (problems, X, knn_model, xgb, mlb, feature_columns)
+    return (problems, X, xgb, mlb, feature_columns)
 
 
-problems, X, knn_model, xgb, mlb, feature_columns = setup()
+problems, X, xgb, mlb, feature_columns = setup()
 st.title("💻 Codeforces Problem Recommender")
 st.write("Enter your Codeforces handle and get problems similar to the ones you've solved.")
 handle = st.text_input("Codeforces Handle")
@@ -29,7 +28,8 @@ if st.button("Recommend"):
         elif len(solved_problems) == 0:
             st.warning("No solved problems found.")
         else:
-            recommendations = rec.recommend(handle, solved_problems, problems, X, knn_model)
+            rating, warning = rec.get_current_rating(handle)
+            recommendations = rec.recommend(solved_problems, rating, problems, X) if rating else None
             if recommendations is None:
                 st.warning("No recommendations found.")
             else:
