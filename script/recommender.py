@@ -9,8 +9,8 @@ from sklearn.neighbors import NearestNeighbors
 def load_problems():
     data = pd.read_csv('problemset.csv')
     data['rating'] = data['rating'].apply(lambda x: int(x) if not pd.isna(x) else np.nan)
-    data['problemIndex'] = data['problemIndex'].str[0].str.upper()
-    data['problemIndexEncoded'] = data['problemIndex'].apply(lambda x: ord(x) - ord('A') if pd.notna(x) else -1)
+    data['problemIndex'] = data['problemIndex'].str.upper()
+    data['problemIndexEncoded'] = data['problemIndex'].apply(lambda x: ord(x[0]) - ord('A') if pd.notna(x) else -1)
 
     train = data[data['rating'].notna()].copy()
     train["tags"] = train["tags"].fillna("").str.split(";")
@@ -99,8 +99,8 @@ def get_solved_problems(handle):
             contest_id = problem.get("contestId")
             index = problem.get("index")
             if contest_id is not None and index is not None:
-                short_index = index[0].upper()
-                solved.add(str(contest_id) + short_index)
+                full_index = index.upper()
+                solved.add(str(contest_id) + full_index)
 
     return list(solved), None
 
@@ -143,7 +143,7 @@ def predict_difficulty(tags, problem_index, xgb, mlb, feature_columns):
 
     row = tag_df.copy()
     row["num_tags"] = len(tags)
-    row["problemIndexEncoded"] = ord(problem_index.upper()) - ord("A")
+    row["problemIndexEncoded"] = ord(problem_index[0].upper()) - ord("A")
     row = row[feature_columns]
 
     prediction = xgb.predict(row)[0]
