@@ -77,34 +77,21 @@ def get_current_rating(handle):
     else:
         return 800, "This handle has no contest rating yet, using 800 as a default."
 
-#fetching the solved problems so that it doesn't get recommended using Codeforces API
-def get_solved_problems(handle):
-    url = f"https://codeforces.com/api/user.status?handle={handle}"
-    response = requests.get(url)
-    result = response.json()
+def get_submissions(handle):
+    return requests.get("https://codeforces.com/api/user.status",
+                        params={"handle": handle}, timeout=15).json()["result"]
 
-    if result["status"] != "OK":
-        return [], "Could not fetch submissions for this handle."
 
-    solved = set()
-    for submission in result["result"]:
-        if submission.get("verdict") == "OK":
-            problem = submission["problem"]
-            contest_id = problem.get("contestId")
-            index = problem.get("index")
-            if contest_id is not None and index is not None:
-                full_index = index.upper()
-                solved.add(str(contest_id) + full_index)
-
-    return list(solved), None
-
-def recommend(solved_ids, rating, problems, features, k=5, window=200):
+def recommend(solved_ids, rating, problems, features, stats, k=5, window=200):
     solved = problems.problemId.isin(solved_ids)
     eligible = ~solved & problems.rating.between(rating-window, rating+window)
     pool = problems.loc[eligible].copy()
     profile = features.loc[solved].mean().fillna(0)
     pool["distance"] = np.linalg.norm(features.loc[eligible] - profile, axis=1)
-    result = pool.nsmallest(k, "distance").copy()
+    weaknesses = stats.weakness.to_dict()
+    pool["need"] = pool.tags.apply(lambda tags: max((weaknesses.get(t, 0) for t in tags), default=0))
+    pool["score"] = .5 * pool.need + .5 / (1 + pool.distance)
+    result = pool.nlargest(k, "score").copy()
     result["url"] = ("https://codeforces.com/problemset/problem/"
                      + result.contestId.astype(str) + "/" + result.problemIndex)
     return result

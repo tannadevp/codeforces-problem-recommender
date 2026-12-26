@@ -1,37 +1,26 @@
-import streamlit as st
+﻿import streamlit as st
+import coach
 import recommender as rec
 
-st.set_page_config(page_title="Codeforces Problem Recommender", page_icon="💻")
+st.set_page_config(page_title="Codeforces Practice Coach")
 
-#load everything once
+
 @st.cache_resource
 def setup():
-    train, test = rec.load_problems()
-    xgb, mlb, feature_columns = rec.load_artifacts()
-    problems, X = rec.add_predicted_ratings(train, test, xgb, mlb, feature_columns)
-    return (problems, X, xgb, mlb, feature_columns)
+    return rec.add_predicted_ratings(*rec.load_problems(), *rec.load_artifacts())
 
 
-problems, X, xgb, mlb, feature_columns = setup()
-st.title("💻 Codeforces Problem Recommender")
-st.write("Enter your Codeforces handle and get problems similar to the ones you've solved.")
-handle = st.text_input("Codeforces Handle")
+problems, features = setup()
+st.title("Codeforces Practice Coach")
+handle = st.text_input("Codeforces handle").strip()
+if st.button("Recommend") and handle:
+    rating, warning = rec.get_current_rating(handle)
+    if warning:
+        st.warning(warning)
+    if rating is not None:
+        events = coach.history(rec.get_submissions(handle))
+        stats = coach.proficiency(events, problems, rating)
+        st.dataframe(stats)
+        solved = events.loc[events.accepted, "problemId"]
+        st.dataframe(rec.recommend(solved, rating, problems, features, stats))
 
-if st.button("Recommend"):
-    if handle.strip() == "":
-        st.warning("Please enter a handle.")
-    else:
-        with st.spinner("Fetching submissions..."):
-            solved_problems, error = rec.get_solved_problems(handle)
-        if error:
-            st.error(error)
-        elif len(solved_problems) == 0:
-            st.warning("No solved problems found.")
-        else:
-            rating, warning = rec.get_current_rating(handle)
-            recommendations = rec.recommend(solved_problems, rating, problems, X) if rating else None
-            if recommendations is None:
-                st.warning("No recommendations found.")
-            else:
-                st.success(f"Found {len(recommendations)} recommendations!")
-                st.dataframe(recommendations[["problemId", "rating", "ratingSource", "tags","url"]], use_container_width=True)
