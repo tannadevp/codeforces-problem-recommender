@@ -1,63 +1,88 @@
-# [Codeforces Problem Recommender](https://codeforces-problem-recommender-kyek5ckuutpmehroqnnndc.streamlit.app/)
+﻿# Codeforces Practice Coach
 
-## Problem statement
+Enter a Codeforces handle to get up to five unsolved problems, a reason for each pick, and a topic breakdown. Recommendations default to official ratings. Turn that filter off to include problems with estimated difficulty.
 
-Codeforces problems are tagged with topics (dp, graphs, greedy, etc.) but a meaningful chunk of the problem set has no official difficulty rating at all. Separately, a competitive programmer picking what to practice next is usually left browsing the problem set manually by rating and tag, with no tool that ties "what have I already solved" to "what should I try next."
+| Practice goal | How it selects problems |
+| --- | --- |
+| Improve weaknesses | Prioritize topics with failed attempts near your level |
+| Rating push | Look up to 200 points above your rating, aiming for +100 |
+| Revision | Revisit attempted problems without an accepted submission |
+| Explore topics | Favor tags less similar to your solved history |
 
-This project addresses both with two models sharing one feature space:
+<details>
+<summary>Preview with synthetic submission history</summary>
 
-1. **Difficulty prediction (XGBoost)** — estimate a rating for problems, including ones Codeforces hasn't officially rated.
-2. **Practice recommendation (KNN)** — given a handle's solved problems, suggest similar unsolved problems at an appropriate difficulty, using both official and predicted ratings.
+![Example practice plan with difficulty, topics, explanations and links](preview.png)
+</details>
 
-## Datasets
+## Run locally
 
-- **`problemset.csv`** — every problem on Codeforces (contest ID, index, name, tags, official rating where it exists), pulled from `codeforces.com/api/problemset.problems`. ~11,000 rated problems, ~300 unrated at time of collection.
-- **Submission history** — used two ways:
-  - Offline, during model exploration: bulk-scraped for a list of handles (`handles.py` parses a saved leaderboard page, `fetching_submissions.py` pulls each handle's submissions via `user.status`).
-  - Live, in the deployed app: fetched on demand per handle via the Codeforces API, so the recommender works for any handle without needing a pre-scraped dataset.
+Use Python 3.14 from the repository root. On Windows PowerShell run the following commands.
 
-## Feature engineering
-
-- Tags are multi-label encoded with `MultiLabelBinarizer` (38 distinct tags → 38 binary columns).
-- `num_tags` — count of tags on a problem.
-- `problemIndexEncoded` — the problem's letter (A, B, C...) mapped to an integer, since later letters in a contest are consistently harder.
-- 40 features total, shared identically between the difficulty model and the recommender.
-
-## Difficulty prediction: model selection
-
-Four regressors were compared using an 80/20 train/test split plus 5-fold cross-validation, so the choice is based on measured generalization, not a guess:
-
-| Model | Train R² | Test R² | CV R² |
-|---|---|---|---|
-| Random Forest | 0.84 | 0.58 | 0.60 |
-| **XGBoost** | 0.76 | **0.64** | **0.65** |
-| LightGBM | 0.74 | 0.63 | 0.64 |
-| HistGradientBoosting | *(re-verify — see note below)* | | |
-
-**XGBoost was chosen.** Random Forest scores higher on train R² but lower on both test and CV R². This is a sign it's overfitting more. XGBoost's smaller gap between train and test performance means it generalizes better, despite a lower training score. That gap, not the raw leaderboard position, is the actual justification.
-
-Final XGBoost test performance:
-- RMSE ≈ 432
-- MAE ≈ 334
-- R² ≈ 0.64
-
-An R² of 0.64 means tag and index features explain most, but not all, of what makes a problem difficult. Some of it — a tricky constructive insight, a subtle edge case — isn't visible from tags alone. That ceiling is a property of the feature set, not something to paper over.
-
-## Practice recommendation:KNN
-
-The recommender:
-1. Represents a user as the **average feature vector of the problems they've already solved** (same 40-dim space as the difficulty model).
-2. Uses `NearestNeighbors` to find the closest unsolved problems to that profile.
-3. Filters candidates to a rating window around the user's current Codeforces rating (fetched live via the API).
-
-**Relation between the two models:** XGBoost's predicted ratings are computed for the ~300 officially-unrated problems and merged into the same candidate pool the recommender draws from — official rating where it exists, predicted rating where it doesn't. Recommended problems are labeled with a `ratingSource` (`official` or `predicted`) so this is visible rather than hidden.
-
-## Running locally
-
-```bash
-pip install -r requirements.txt
-streamlit run app.py
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r script/requirements.txt
+python -m streamlit run script/app.py
 ```
 
-Required alongside `app.py`: `problemset.csv`, `rating_predictions_model.pkl`, `tag_encoder.pkl`, `feature_columns.pkl`.
+On Linux or macOS use `source .venv/bin/activate` for activation. The saved model and snapshots support offline tests. Live searches need access to the [Codeforces API](https://codeforces.com/apiHelp). User history is cached in memory for five minutes. Unrated handles start at 800.
 
+## How it works
+
+```mermaid
+flowchart LR
+    A[Contest and problem snapshots] --> B[XGBoost difficulty estimates]
+    A --> C[Eligible unsolved problems]
+    B -->|Optional| C
+    D[Live submission history] --> E[Topic proficiency and solved profile]
+    D --> C
+    E --> F[Rank and diversify]
+    C --> F
+    F --> G[Practice plan]
+```
+
+Each problem keeps its full contest ID and index, including suffixes like D1 and D2. The coach filters the whole catalog to unsolved problems within 200 points before scoring. Cosine similarity uses binary tags. Difficulty fit is calculated separately. The default ranking gives 65% to topic relevance and 35% to difficulty fit, with a small penalty for overlapping tag sets.
+
+Topic statistics count distinct attempts within 300 rating points. Failures on easier problems carry more weight. Solving after retries adds a smaller penalty. Five extra observations in the denominator reduce the effect of small samples. These weights are heuristics. Peer charts compare against groups by recent median solved difficulty, with at least five users per displayed topic. The comparison is descriptive and does not affect ranking.
+
+## Evaluation
+
+The snapshot contains 11,311 problems, including 305 without official ratings. The training pipeline uses tags, contest division and type, year, contest size, position, letter and problem version. It fits the encoder inside each training fold.
+
+| Evaluation | Model | MAE | R² | Within 200 |
+| --- | --- | ---: | ---: | ---: |
+| Five folds grouped by contest | XGBoost | 198.3 | 0.854 | 62.7% |
+| Five folds grouped by contest | Division and letter median | 237.5 | 0.776 | 63.5% |
+| Latest 2,203 rated problems by contest start | XGBoost | 203.7 | 0.855 | 64.4% |
+| Same time split | Division and letter median | 231.4 | 0.819 | 65.1% |
+
+XGBoost improves mean error, while the simple baseline puts slightly more predictions within 200 points. Unrated problems may differ from the rated holdout. See [errors by bucket, division, tag and index](script/regression.csv).
+
+### Historical recommendation replay
+
+The submission snapshot covers 199 handles. Each chronological split uses the first 80% of submissions for the profile. We require five prior distinct solves and at least one eligible future solve. This leaves 180 users. Historical rating is approximated by median difficulty of the last 30 distinct solves. Candidates use the contest start cutoff and the current snapshot of official ratings and tags. Popularity counts distinct solvers before each cutoff.
+
+| Method | Hit rate at 10 | Recall at 10 | NDCG at 10 |
+| --- | ---: | ---: | ---: |
+| Popularity | 32.8% | 5.72% | 0.0798 |
+| Hybrid coach | 15.6% | 1.35% | 0.0224 |
+| Cosine similarity | 10.6% | 0.74% | 0.0140 |
+| Random eligible | 8.3% | 0.49% | 0.0105 |
+| Former 100-neighbor cutoff with corrected IDs | 5.0% | 0.66% | 0.0090 |
+
+Popularity predicts future choices best here. Historical solves reflect exposure and personal preferences. This test cannot establish learning gains, real-world empty-result rates or performance for new users. [Full results](script/recommendations.csv) include rating distance, diversity, precision and coverage. Future work should measure practice completion and subsequent topic performance.
+
+## Reproduce
+
+Run these commands from the project root. Training overwrites the saved model. Evaluation and peer aggregation overwrite their reports. The replay and peer report require the local submission metadata CSV.
+
+```sh
+python -m unittest discover -s tests -v
+python script/difficulty.py
+python script/evaluate.py
+python script/backtest.py
+python script/peers.py
+```
+
+The optional `python script/refresh.py` command replaces the problem and contest snapshots via the API. Rerun training and evaluation afterward. Use `requirements-research.txt` for the historical notebooks and collection tools. Those experiments are separate from the production pipeline. Only load model files from trusted sources.
