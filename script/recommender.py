@@ -1,27 +1,4 @@
 import numpy as np
-import requests
-
-#fetching the current rating of the user using Codeforces API
-def get_current_rating(handle):
-    url = f"https://codeforces.com/api/user.info?handles={handle}"
-    try:
-        response = requests.get(url, timeout=5)
-        result = response.json()
-    except requests.RequestException:
-        return None, "couldn't connect to codeforces"
-
-    if result["status"] != "OK":
-        return None, "Could not find that handle on Codeforces."
-
-    user = result["result"][0]
-    if "rating" in user:
-        return user["rating"], None
-    else:
-        return 800, "This handle has no contest rating yet, using 800 as a default."
-
-def get_submissions(handle):
-    return requests.get("https://codeforces.com/api/user.status",
-                        params={"handle": handle}, timeout=15).json()["result"]
 
 
 def recommend(solved_ids, rating, problems, features, stats, k=5, window=200,
