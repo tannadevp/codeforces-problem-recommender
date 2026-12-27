@@ -18,6 +18,7 @@ class AppTests(unittest.TestCase):
                  verdict="OK" if i<8 else "WRONG_ANSWER", creationTimeSeconds=i+1)
             for i,p in enumerate(cases.itertuples())])
         app = AppTest.from_file(str(SOURCE/"app.py"), default_timeout=30).run()
+        self.assertEqual(app.title[0].value, "CodeClimb")
         app.text_input[0].input("offline-example")
         for goal in app.selectbox[0].options:
             app.selectbox[0].select(goal)

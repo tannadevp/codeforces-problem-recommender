@@ -5,7 +5,7 @@ from src import api
 from src import difficulty
 from src import recommender as rec
 
-st.set_page_config(page_title="Codeforces Practice Coach")
+st.set_page_config(page_title="CodeClimb | Codeforces Practice")
 
 
 @st.cache_resource
@@ -16,8 +16,8 @@ def setup():
 
 
 problems, features = setup()
-st.title("Codeforces Practice Coach")
-st.caption("Choose a practice goal and get up to five problems within 200 rating points.")
+st.title("CodeClimb")
+st.caption("Choose a practice goal and get up to five Codeforces problems within 200 rating points.")
 mode = st.selectbox("Practice goal", ["Improve weaknesses", "Rating push", "Revision", "Explore topics"])
 handle = st.text_input("Codeforces handle").strip()
 official = st.checkbox("Only official ratings", value=True)

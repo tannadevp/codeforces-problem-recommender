@@ -1,6 +1,6 @@
 # CodeClimb
 
-[Open the Streamlit app](https://codeforces-problem-recommender-kyek5ckuutpmehroqnnndc.streamlit.app/)
+[Open CodeClimb on Streamlit](https://codeforces-problem-recommender-kyek5ckuutpmehroqnnndc.streamlit.app/)
 
 Enter a Codeforces handle to get up to five unsolved problems, a reason for each pick, and a topic breakdown. Recommendations default to official ratings. Turn that filter off to include problems with estimated difficulty.
 
@@ -14,7 +14,12 @@ Enter a Codeforces handle to get up to five unsolved problems, a reason for each
 <details>
 <summary>Preview with synthetic submission history</summary>
 
-![Example practice plan with difficulty, topics, explanations and links](docs/preview.png)
+**CodeClimb practice plan** | Improve weaknesses | Target rating 1400
+
+| Problem | Rating | Why practice it? |
+| --- | ---: | --- |
+| [534B - Covered Path](https://codeforces.com/problemset/problem/534/B) | 1400 | You solved 3 of 7 dynamic programming problems near your level. |
+| [1929C - Sasha and the Casino](https://codeforces.com/problemset/problem/1929/C) | 1400 | You solved 12 of 18 greedy problems near your level. |
 </details>
 
 ## Run locally
