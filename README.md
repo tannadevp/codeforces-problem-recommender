@@ -1,4 +1,4 @@
-# Codeforces Practice Coach
+# CodeClimb
 
 [Open the Streamlit app](https://codeforces-problem-recommender-kyek5ckuutpmehroqnnndc.streamlit.app/)
 
